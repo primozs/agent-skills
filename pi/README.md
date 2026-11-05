@@ -10,12 +10,16 @@ main / Antigravity).
 ./pi/install.sh
 ```
 
-Creates symlinks:
+Creates **per-entry** symlinks (re-run refreshes them; unrelated siblings are kept):
 
-- `~/.agents/skills/` → `repo/skills/`
-- `~/.agents/references/` → `repo/references/`
-- `~/.agents/agents/` → `repo/agents/`
+- `~/.agents/skills/<name>` → `repo/skills/<name>`
+- `~/.agents/references/<file>` → `repo/references/<file>`
+- `~/.agents/agents/<file>` → `repo/agents/<file>`
 - `~/.pi/agent/extensions/agent-skills-commands.ts` → `repo/pi/agent-skills-commands.ts`
+
+If `~/.agents/skills` (or `references` / `agents`) is currently a single
+directory symlink, install replaces it with a real directory of per-entry links
+so other skills (e.g. system packs) can sit alongside.
 
 ## Per-repo setup
 

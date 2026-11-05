@@ -22,20 +22,19 @@ Text after `/as-ship` is **$ARGUMENTS** — optional release notes or scope hint
 
 Launch three Task subagents concurrently. **Issue all three Task tool calls in a single assistant turn so they execute in parallel** — sequential calls defeat the purpose of this command.
 
-For each subagent, use `subagent_type: generalPurpose` and include the full persona prompt from the agent-skills repo (or project copy if present):
+For each subagent, use `subagent_type: generalPurpose` and include the full persona prompt:
 
-1. **code-reviewer** — Read `agents/code-reviewer.md` (from the agent-skills checkout or project). Run a five-axis review (correctness, readability, architecture, security, performance) on the staged changes or recent commits. Output the standard review template.
-2. **security-auditor** — Read `agents/security-auditor.md`. Run a vulnerability and threat-model pass. Check OWASP Top 10, secrets handling, auth/authz, dependency CVEs. Output the standard audit report.
-3. **test-engineer** — Read `agents/test-engineer.md`. Analyze test coverage for the change. Identify gaps in happy path, edge cases, error paths, and concurrency scenarios. Output the standard coverage analysis.
+1. **code-reviewer** — Read `~/.agents/agents/code-reviewer.md`. Run a five-axis review (correctness, readability, architecture, security, performance) on the staged changes or recent commits. Output the standard review template.
+2. **security-auditor** — Read `~/.agents/agents/security-auditor.md`. Run a vulnerability and threat-model pass. Check OWASP Top 10, secrets handling, auth/authz, dependency CVEs. Output the standard audit report.
+3. **test-engineer** — Read `~/.agents/agents/test-engineer.md`. Analyze test coverage for the change. Identify gaps in happy path, edge cases, error paths, and concurrency scenarios. Output the standard coverage analysis.
 
 If the Task tool is unavailable, run each persona sequentially in separate passes and treat their outputs as if returned in parallel — the merge phase still works.
 
 Constraints:
 - Subagents cannot spawn other subagents — do not let one persona delegate to another.
 - Each subagent returns only its report to this main session.
-- If you need teammates that talk to each other instead of just reporting back, use Claude Code Agent Teams and reference these personas as teammate types (see `references/orchestration-patterns.md`).
 
-**Persona resolution.** If you've defined your own `code-reviewer`, `security-auditor`, or `test-engineer` in `.claude/agents/` or `~/.claude/agents/`, those take precedence over this plugin's versions — `/as-ship` picks up your customizations automatically. This is intentional: plugin subagents sit at the bottom of Claude Code's scope priority table, so user-level definitions win by design.
+**Persona resolution.** Prefer project overrides if present (e.g. `agents/code-reviewer.md` in the repo), then `~/.agents/agents/<persona>.md` from `pi/install.sh`.
 
 ## Phase B — Merge in main context
 
@@ -44,7 +43,7 @@ Once all three reports are back, the main agent (not a sub-persona) synthesizes 
 1. **Code Quality** — Aggregate Critical/Required findings from `code-reviewer` and any failing tests, lint, or build output. Resolve duplicates between reviewers.
 2. **Security** — Promote any Critical/High `security-auditor` findings to launch blockers. Cross-reference with `code-reviewer`'s security axis.
 3. **Performance** — Pull from `code-reviewer`'s performance axis; cross-check Core Web Vitals if applicable.
-4. **Accessibility** — Verify keyboard nav, screen reader support, contrast (not covered by the three personas — handle directly here, or use `references/accessibility-checklist.md`).
+4. **Accessibility** — Verify keyboard nav, screen reader support, contrast (not covered by the three personas — handle directly here, or use `~/.agents/references/accessibility-checklist.md`).
 5. **Infrastructure** — Env vars, migrations, monitoring, feature flags. Verify directly.
 6. **Documentation** — README, ADRs, changelog. Verify directly.
 

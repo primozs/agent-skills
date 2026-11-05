@@ -2,7 +2,7 @@
 
 How to wire [agent-skills](../README.md) into **Cursor** using current, supported project context — not legacy monolith files or Kaizen-specific layouts.
 
-Every `.cursor/` path in this guide lives in **your** project (or under `~/.cursor/` for user scope). This repository does not ship a `.cursor/` directory: you create it and sync the skills into it, which is what [step 1](#1-install-skills-into-cursorskills) does.
+**Recommended layout (this branch):** workflow skills live in `~/.agents/skills/` (shared with Pi). Cursor only installs the thin `/as-*` command skills under `~/.cursor/skills/`. An [alternate](#alternate-project-local-skills-in-cursorskills) keeps full workflows inside the project’s `.cursor/skills/` instead.
 
 ---
 
@@ -13,23 +13,23 @@ Cursor combines **rules** (short policies) and **skills** (full workflows):
 | Layer | Path | Role |
 |-------|------|------|
 | **Project rules** | `.cursor/rules/*.mdc` | Always-on or file-scoped instructions (`alwaysApply`, `globs`) |
-| **Project skills** | `.cursor/skills/<skill-name>/SKILL.md` | Agent-discovered workflows; read when the task matches the skill `description` |
+| **User skills** | `~/.cursor/skills/` | Here: **only** `as-*` command skills (see below) |
+| **Shared workflows** | `~/.agents/skills/` | Full agent-skills processes; `/as-*` reads these |
 | **User rules** | Cursor Settings → Rules | Account-wide policies |
-| **User skills** (optional) | `~/.cursor/skills/` | Global skills available in every workspace |
 
 Docs: [Rules](https://cursor.com/docs/rules) · [Skills](https://cursor.com/docs/skills).
 
 ### Rules vs skills
 
 - **Rules** — concise, stable (“use conventional commits”, “type-annotate public Python APIs”). Prefer one concern per file; avoid large pasted guides.
-- **Skills** — step-by-step processes from this repo (`test-driven-development`, `code-review-and-quality`, etc.). **Do not** copy entire `SKILL.md` bodies into rules; that duplicates `.cursor/skills/` and wastes context.
+- **Skills** — step-by-step processes from this repo (`test-driven-development`, `code-review-and-quality`, etc.). **Do not** copy entire `SKILL.md` bodies into rules.
 
 ### Legacy (avoid for new setups)
 
 | Legacy | Prefer |
 |--------|--------|
 | Root `.cursorrules` | `.cursor/rules/*.mdc` |
-| Copying `SKILL.md` → `.cursor/rules/` | `.cursor/skills/<name>/SKILL.md` |
+| Copying `SKILL.md` → `.cursor/rules/` | Point at `~/.agents/skills/<name>/SKILL.md` (or project skills in the alternate setup) |
 | “Load 10 skills as always-on rules” | 1–2 thin `alwaysApply` rules + skills on demand |
 
 ---
@@ -37,74 +37,46 @@ Docs: [Rules](https://cursor.com/docs/rules) · [Skills](https://cursor.com/docs
 ## Recommended project layout
 
 ```text
+~/.agents/skills/          # Workflows (pi/install.sh) — shared with Pi
+~/.agents/agents/          # Personas for /as-ship, /as-webperf
+~/.cursor/skills/          # as-spec, as-plan, … only (cursor/install.sh)
+                           # plus any unrelated personal skills
+
 your-project/
 ├── .cursor/
-│   ├── rules/                    # Short .mdc policies (yours)
-│   │   └── agent-skills.mdc      # Optional: “use project skills” pointer
-│   └── skills/                   # What Cursor Agent loads
-│       ├── using-agent-skills/
-│       ├── test-driven-development/
-│       ├── code-review-and-quality/
-│       └── …                     # Synced from agent-skills + your own skills
-└── agent-skills/                 # Optional: git submodule or vendor clone
-    └── skills/                   # Upstream source only
+│   └── rules/
+│       └── agent-skills.mdc   # Optional routing hint
+└── …
 ```
-
-**Source of truth for the agent:** `.cursor/skills/`.  
-Treat `agent-skills/skills/` (or a cloned [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills)) as **upstream** — sync into `.cursor/skills/`, do not edit only upstream and expect Cursor to see it.
 
 ---
 
 ## Setup (any repository)
 
-### 1. Install skills into `.cursor/skills/`
-
-**From a local clone of agent-skills** (at project root or elsewhere):
+### 1. Install shared workflows + Cursor `as-*`
 
 ```bash
-mkdir -p .cursor/skills
-rsync -a /path/to/agent-skills/skills/ .cursor/skills/
+/path/to/agent-skills/pi/install.sh      # ~/.agents/skills, agents, references
+/path/to/agent-skills/cursor/install.sh  # as-* → ~/.cursor/skills/
 ```
 
-**First-time copy without overwriting your custom skills:**
-
-```bash
-rsync -a --ignore-existing /path/to/agent-skills/skills/ .cursor/skills/
-```
-
-**After upstream updates:**
-
-```bash
-rsync -a /path/to/agent-skills/skills/ .cursor/skills/
-```
-
-Each skill folder must contain `SKILL.md` with YAML frontmatter, at minimum:
-
-```yaml
----
-name: test-driven-development
-description: Drives development with tests. Use when implementing logic, fixing bugs, or changing behavior.
----
-```
-
-Cursor uses `description` (and related metadata) to decide when to apply a skill.
+Do **not** rsync the full `skills/` tree into `~/.cursor/skills/` when using this split — `/as-*` loads workflows from `~/.agents/skills/`.
 
 ### 2. Add minimal project rules (optional but useful)
 
-Create `.cursor/rules/agent-skills.mdc`:
+Create `.cursor/rules/agent-skills.mdc` (or copy [`cursor/agent-skills.mdc.example`](../cursor/agent-skills.mdc.example)):
 
 ```markdown
 ---
-description: Use agent-skills workflows from .cursor/skills
+description: Use agent-skills workflows from ~/.agents/skills
 alwaysApply: true
 ---
 
 Before non-trivial technical work:
 
-1. Route via `.cursor/skills/using-agent-skills/SKILL.md`.
-2. Read and follow the matching skill under `.cursor/skills/<name>/SKILL.md`.
-3. Open `reference.md` in that folder when the skill links to it.
-4. Prefer project skills over guessing; user does not need to say "read skill" each time.
+1. Prefer an explicit `/as-*` command when doing a lifecycle hop.
+2. Otherwise read and follow `~/.agents/skills/<name>/SKILL.md`.
+3. Prefer skills over guessing; user does not need to say "read skill" each time.
 ```
 
 Add **separate** `.mdc` files for repo-specific standards (style, language, stack), keeping each file focused.
@@ -127,25 +99,20 @@ globs: "**/*.{ts,tsx}"
 | `globs` | When matching files are in context |
 | `alwaysApply: false` + no globs | Agent-request / manual rule (Cursor UI) |
 
-### 3. User-level skills (optional)
-
-Copy or install skills you want everywhere under `~/.cursor/skills/`. Use for stack-wide guides (e.g. language patterns) that are not part of agent-skills.
-
-Project skills in `.cursor/skills/` take precedence for **this** repo’s workflows.
-
-### 4. Verify
+### 3. Verify
 
 1. **Settings → Rules** — project `.mdc` files listed.
-2. **Agent chat** — skills from `.cursor/skills/` appear in the skill list (if your Cursor build exposes it).
-3. Run a task that maps to a skill (e.g. “add a feature with tests first”) without naming the file — agent should open `test-driven-development` when routing works.
+2. `ls ~/.cursor/skills/as-*` — nine command skills linked.
+3. `ls ~/.agents/skills/spec-driven-development` — workflows present.
+4. In Agent chat, run `/as-spec` or `/as-review` and confirm the skill body is followed.
 
 ---
 
 ## How agents should use skills
 
-1. **Discover** — `using-agent-skills` maps task phase → skill name.
-2. **Read** — full process in `.cursor/skills/<name>/SKILL.md`.
-3. **Deep dive** — `reference.md`, `references/*.md`, or linked checklists when the skill says so.
+1. **Discover** — `/as-*` for lifecycle hops, or `using-agent-skills` for phase → skill name.
+2. **Read** — full process in `~/.agents/skills/<name>/SKILL.md`.
+3. **Deep dive** — `~/.agents/references/*.md` or a skill’s own `reference.md` when linked.
 4. **Combine** — e.g. `incremental-implementation` + `api-and-interface-design` for an API slice.
 
 Explicit user phrases (“follow TDD”, “use code-review-and-quality”) still help if the agent drifts.
@@ -171,10 +138,7 @@ Full tree: `skills/using-agent-skills/SKILL.md` in the repo.
 
 Cursor has no native slash commands like Claude Code's `/spec`. This repo ships
 **command skills** — thin wrappers rewritten from main's `.claude/commands/`.
-
-**Split install:** put only `as-*` under `~/.cursor/skills/`. Workflow skills
-live in `~/.agents/skills/` (shared with Pi). Each `/as-*` skill reads the
-matching workflow from `~/.agents/skills/<name>/SKILL.md`.
+Each `/as-*` skill reads the matching workflow from `~/.agents/skills/<name>/SKILL.md`.
 
 | Slash | Loads from `~/.agents/skills/` | Claude equivalent |
 |-------|-------------------------------|-------------------|
@@ -188,22 +152,22 @@ matching workflow from `~/.agents/skills/<name>/SKILL.md`.
 | `/as-ship` | personas + `shipping-and-launch` | `/ship` |
 | `/as-webperf` | `web-performance-auditor` persona | `/webperf` |
 
-Text after the slash command is **$ARGUMENTS** — e.g. `/as-spec add user auth` or `/as-build auto`.
+Text after the slash is **$ARGUMENTS** — e.g. `/as-spec add user auth` or `/as-build auto`.
 
-Source: [`cursor/command-skills/`](../cursor/command-skills/). Each skill sets `disable-model-invocation: true`.
+Source: [`cursor/command-skills/`](../cursor/command-skills/). Each skill sets `disable-model-invocation: true`. Override the Cursor install target with `CURSOR_SKILLS_DIR` if needed.
 
-### Install command skills
+---
+
+## Alternate: project-local skills in `.cursor/skills/`
+
+If you prefer Cursor’s stock model (workflows discovered as project/user skills without `~/.agents`), sync the tree instead of using the split:
 
 ```bash
-# workflow skills → ~/.agents/skills/ (once)
-/path/to/agent-skills/pi/install.sh
-
-# as-* wrappers only → ~/.cursor/skills/
-/path/to/agent-skills/cursor/install.sh
+mkdir -p .cursor/skills
+rsync -a /path/to/agent-skills/skills/ .cursor/skills/
 ```
 
-Override the Cursor target with `CURSOR_SKILLS_DIR` if needed. Do not rsync the
-full `skills/` tree into `~/.cursor/skills/` when using this split.
+Then either skip `/as-*`, or adapt the wrappers to read `.cursor/skills/<name>/SKILL.md`. This guide’s default remains the split install above.
 
 ---
 
@@ -211,11 +175,11 @@ full `skills/` tree into `~/.cursor/skills/` when using this split.
 
 | Avoid | Do instead |
 |-------|------------|
-| Paste all skills into one rule | Sync to `.cursor/skills/` |
-| Maintain two diverging copies | `rsync` from upstream; commit `.cursor/skills/` |
+| Paste all skills into one rule | Point at `~/.agents/skills/` (or project skills in the alternate setup) |
+| Rsync full `skills/` into `~/.cursor/skills/` *and* use split `/as-*` | Pick one layout |
 | Many `alwaysApply: true` rules | One routing rule + focused globs rules |
 | Rely on `.cursorrules` only | Migrate to `.mdc` + skills |
-| Expect `agent-skills/agents/*.md` to auto-load | Paste in chat, or distill a short rule |
+| Expect personas to auto-load | `/as-ship` / `/as-webperf` read `~/.agents/agents/` |
 
 ---
 
@@ -228,13 +192,9 @@ full `skills/` tree into `~/.cursor/skills/` when using this split.
 
 ---
 
-## `agents/` directory
+## Personas (`agents/`)
 
-Files under `agent-skills/agents/` (e.g. code reviewer persona) are **not** loaded automatically by Cursor. Options:
-
-- Reference the skill equivalent (`code-review-and-quality`).
-- Paste agent markdown into the chat for one review.
-- Extract a **short** checklist into a `.mdc` rule.
+Persona markdown under `agent-skills/agents/` (also linked at `~/.agents/agents/`) is **not** auto-loaded by Cursor. `/as-ship` and `/as-webperf` read those files explicitly. You can also paste a persona into chat or distill a short `.mdc` checklist.
 
 ---
 
@@ -242,9 +202,10 @@ Files under `agent-skills/agents/` (e.g. code reviewer persona) are **not** load
 
 | Symptom | Check |
 |---------|--------|
-| Skill never used | `SKILL.md` under `.cursor/skills/<name>/`? Valid frontmatter `description`? |
+| `/as-*` missing | Ran `cursor/install.sh`? Symlink under `~/.cursor/skills/as-*`? |
+| Workflow not found | Ran `pi/install.sh`? `~/.agents/skills/<name>/SKILL.md` exists? |
 | Rules ignored | Extension `.mdc`? Correct `alwaysApply` / `globs`? |
-| Stale workflow | Re-`rsync` from `agent-skills/skills/` |
+| Stale workflow | Re-run `pi/install.sh` to refresh `~/.agents` links |
 | Duplicate instructions | Remove skill content from rules; keep one source |
 | Wrong skill picked | Narrow `description` in custom skills; nudge in chat |
 | "An unexpected error occurred on our servers" right after attaching a skill with `/`, and every later message in that chat fails too | Known Cursor-side issue, tracked in [#494](https://github.com/addyosmani/agent-skills/issues/494): Cursor pulls the attached `SKILL.md` into the request and the failure happens on its side, not in the skill. Start a new chat and reference the skill by name in plain text ("Use the test-driven-development skill to …") instead of attaching it. |
@@ -253,11 +214,10 @@ Files under `agent-skills/agents/` (e.g. code reviewer persona) are **not** load
 
 ## Checklist (new project)
 
-- [ ] Optional: `pi/install.sh` so workflows are in `~/.agents/skills/`
-- [ ] Optional: `cursor/install.sh` for `/as-*` only under `~/.cursor/skills/`
+- [ ] `pi/install.sh` → workflows in `~/.agents/skills/`
+- [ ] `cursor/install.sh` → `/as-*` only under `~/.cursor/skills/`
 - [ ] Optional: `.cursor/rules/agent-skills.mdc` with routing hint
 - [ ] Add repo-specific rules as separate small `.mdc` files
-- [ ] Commit `.cursor/skills/` and `.cursor/rules/` (team shares behavior)
 - [ ] Skip giant `.cursorrules` unless required by legacy tooling
 
 ---

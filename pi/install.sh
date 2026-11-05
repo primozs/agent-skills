@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Set up global agent-skills symlinks for pi.
-# Run once per machine. Idempotent.
+# Install agent-skills into ~/.agents and register the Pi /as-* extension.
+# Safe to re-run: refreshes links for this repo; leaves unrelated entries alone.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -9,35 +9,50 @@ PI_EXT_DIR="${PI_EXT_DIR:-$HOME/.pi/agent/extensions}"
 
 mkdir -p "$AGENTS_HOME" "$PI_EXT_DIR"
 
-link_dir() {
-  local name="$1"
-  local src="$REPO_ROOT/$name"
-  local dest="$AGENTS_HOME/$name"
-  if [[ -L "$dest" ]]; then
-    echo "symlink already exists: $dest"
-  elif [[ -e "$dest" ]]; then
-    echo "error: $dest exists and is not a symlink" >&2
+# Symlink each child of $src into $dest (real directory).
+# If $dest is currently a directory symlink, replace it with a real dir of
+# per-entry links so other tools can add siblings (e.g. omarchy skills).
+sync_children() {
+  local src="$1"
+  local dest="$2"
+
+  if [[ ! -d "$src" ]]; then
+    echo "error: missing source $src" >&2
     exit 1
-  else
-    ln -sfn "$src" "$dest"
-    echo "linked $dest -> $src"
   fi
+
+  if [[ -L "$dest" ]]; then
+    echo "replacing directory symlink $dest with per-entry links"
+    rm "$dest"
+  fi
+
+  if [[ -e "$dest" && ! -d "$dest" ]]; then
+    echo "error: $dest exists and is not a directory" >&2
+    exit 1
+  fi
+
+  mkdir -p "$dest"
+
+  local path base
+  for path in "$src"/*; do
+    [[ -e "$path" ]] || continue
+    base="$(basename "$path")"
+    ln -sfn "$path" "$dest/$base"
+    echo "linked $dest/$base -> $path"
+  done
 }
 
-link_dir skills
-link_dir references
-link_dir agents
+sync_children "$REPO_ROOT/skills" "$AGENTS_HOME/skills"
+sync_children "$REPO_ROOT/references" "$AGENTS_HOME/references"
+sync_children "$REPO_ROOT/agents" "$AGENTS_HOME/agents"
 
 EXT_LINK="$PI_EXT_DIR/agent-skills-commands.ts"
-if [[ -L "$EXT_LINK" ]]; then
-  echo "extension symlink already exists: $EXT_LINK"
-else
-  ln -sfn "$REPO_ROOT/pi/agent-skills-commands.ts" "$EXT_LINK"
-  echo "linked $EXT_LINK -> $REPO_ROOT/pi/agent-skills-commands.ts"
-fi
+ln -sfn "$REPO_ROOT/pi/agent-skills-commands.ts" "$EXT_LINK"
+echo "linked $EXT_LINK -> $REPO_ROOT/pi/agent-skills-commands.ts"
 
 echo ""
-echo "Done. Global symlinks installed under ~/.agents/ and ~/.pi/agent/extensions/"
+echo "Done. Workflows: $AGENTS_HOME/skills — personas: $AGENTS_HOME/agents"
+echo "Extension: $EXT_LINK"
 echo ""
 echo "Per-repo setup: copy pi/AGENTS.md.example into your project's AGENTS.md"
 echo "(or append the relevant sections)."
