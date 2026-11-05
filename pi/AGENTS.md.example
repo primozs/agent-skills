@@ -1,0 +1,38 @@
+# Agent skills (pi)
+
+Use the agent-skills workflows under `~/.agents/skills/` (or the project
+checkout). Prefer explicit `/as-*` commands when you want a lifecycle hop.
+
+## Commands
+
+- `/as-spec` — write SPEC.md before code
+- `/as-plan` — break the spec into tasks
+- `/as-constraints` — quality bar / CONSTRAINTS.md
+- `/as-build` — implement next task (or `auto` for the whole plan)
+- `/as-test` — TDD / bug fix with tests
+- `/as-review` — five-axis code review
+- `/as-code-simplify` — simplify without behavior change
+- `/as-ship` — parallel persona fan-out + go/no-go
+- `/as-webperf` — web performance audit
+
+## Intent → skill mapping
+
+When no `/as-*` command was used:
+
+- New feature / requirements → `spec-driven-development`
+- Planning / breakdown → `planning-and-task-breakdown`
+- Implementation → `incremental-implementation` + `test-driven-development`
+- Bug / failure → `debugging-and-error-recovery`
+- Review → `code-review-and-quality`
+- Ship / launch → `shipping-and-launch`
+
+## References
+
+Shared checklists live under `~/.agents/references/` (security, accessibility,
+performance, testing, observability).
+
+## Personas (optional specialists)
+
+`~/.agents/agents/` holds persona prompts (`code-reviewer`, `security-auditor`,
+`test-engineer`, `web-performance-auditor`). `/as-ship` and `/as-webperf` use
+these; you can also paste a persona into chat for a one-off pass.

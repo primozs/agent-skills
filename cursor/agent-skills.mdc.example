@@ -1,0 +1,13 @@
+---
+description: Route agent work through agent-skills workflow skills
+alwaysApply: true
+---
+
+# agent-skills
+
+Prefer the workflow skills under `.cursor/skills/` (synced from agent-skills).
+
+Optional slash command skills (`/as-spec`, `/as-plan`, `/as-constraints`,
+`/as-build`, `/as-test`, `/as-review`, `/as-code-simplify`, `/as-ship`,
+`/as-webperf`) are thin wrappers — install with `cursor/install.sh`. Do not
+invent requirements; follow the invoked skill's process and verification steps.
