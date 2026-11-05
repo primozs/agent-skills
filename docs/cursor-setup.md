@@ -170,11 +170,14 @@ Full tree: `skills/using-agent-skills/SKILL.md` in the repo.
 ## Command skills (`as-*`)
 
 Cursor has no native slash commands like Claude Code's `/spec`. This repo ships
-**command skills** — thin wrappers rewritten from main's `.claude/commands/` that
-invoke the workflow skills when you type `/as-*` in Agent chat.
+**command skills** — thin wrappers rewritten from main's `.claude/commands/`.
 
-| Slash | Underlying skill(s) | Claude equivalent |
-|-------|---------------------|-------------------|
+**Split install:** put only `as-*` under `~/.cursor/skills/`. Workflow skills
+live in `~/.agents/skills/` (shared with Pi). Each `/as-*` skill reads the
+matching workflow from `~/.agents/skills/<name>/SKILL.md`.
+
+| Slash | Loads from `~/.agents/skills/` | Claude equivalent |
+|-------|-------------------------------|-------------------|
 | `/as-spec` | `spec-driven-development` | `/spec` |
 | `/as-plan` | `planning-and-task-breakdown` | `/plan` |
 | `/as-constraints` | `constraint-driven-development` | `/constraints` |
@@ -191,15 +194,16 @@ Source: [`cursor/command-skills/`](../cursor/command-skills/). Each skill sets `
 
 ### Install command skills
 
-After syncing workflow skills (step 1 above), symlink command skills:
-
 ```bash
+# workflow skills → ~/.agents/skills/ (once)
+/path/to/agent-skills/pi/install.sh
+
+# as-* wrappers only → ~/.cursor/skills/
 /path/to/agent-skills/cursor/install.sh
 ```
 
-This links `cursor/command-skills/as-*` into `~/.cursor/skills/`. Override with `CURSOR_SKILLS_DIR` if needed. For a project-local install, symlink into `.cursor/skills/` instead.
-
-Command skills are optional — workflow skills alone still work via intent routing or by naming the skill directly.
+Override the Cursor target with `CURSOR_SKILLS_DIR` if needed. Do not rsync the
+full `skills/` tree into `~/.cursor/skills/` when using this split.
 
 ---
 
@@ -249,8 +253,8 @@ Files under `agent-skills/agents/` (e.g. code reviewer persona) are **not** load
 
 ## Checklist (new project)
 
-- [ ] `mkdir -p .cursor/skills` and sync from `agent-skills/skills/`
-- [ ] Optional: run `agent-skills/cursor/install.sh` for `/as-*` command skills
+- [ ] Optional: `pi/install.sh` so workflows are in `~/.agents/skills/`
+- [ ] Optional: `cursor/install.sh` for `/as-*` only under `~/.cursor/skills/`
 - [ ] Optional: `.cursor/rules/agent-skills.mdc` with routing hint
 - [ ] Add repo-specific rules as separate small `.mdc` files
 - [ ] Commit `.cursor/skills/` and `.cursor/rules/` (team shares behavior)

@@ -13,7 +13,7 @@ Text after `/as-plan` is **$ARGUMENTS** — optional focus (module, area) or pla
 
 ## Workflow
 
-1. Read and follow `.cursor/skills/planning-and-task-breakdown/SKILL.md`.
+1. Read and follow `~/.agents/skills/planning-and-task-breakdown/SKILL.md`.
 2. Apply the kickoff steps below.
 
 Read the existing spec (SPEC.md or equivalent) and the relevant codebase sections. Then:

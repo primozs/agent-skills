@@ -13,7 +13,7 @@ Text after `/as-review` is **$ARGUMENTS** — optional scope (files, PR, or focu
 
 ## Workflow
 
-1. Read and follow `.cursor/skills/code-review-and-quality/SKILL.md`.
+1. Read and follow `~/.agents/skills/code-review-and-quality/SKILL.md`.
 2. Apply the kickoff steps below.
 
 Review the current changes (staged or recent commits) across all five axes:

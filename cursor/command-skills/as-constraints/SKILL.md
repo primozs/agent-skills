@@ -13,7 +13,7 @@ Text after `/as-constraints` is **$ARGUMENTS** — optional mode (`check`, `guar
 
 ## Workflow
 
-1. Read and follow `.cursor/skills/constraint-driven-development/SKILL.md`.
+1. Read and follow `~/.agents/skills/constraint-driven-development/SKILL.md`.
 2. Apply the kickoff steps below.
 
 $ARGUMENTS

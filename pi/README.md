@@ -43,4 +43,5 @@ Arguments after the command are appended under `## User arguments`.
 |---|--------|-----|
 | Command package | `cursor/command-skills/as-*/SKILL.md` | `pi/agent-skills-commands.ts` |
 | Prompt source | rewritten from `.claude/commands/` | live read of `commands/*.toml` |
-| Install | `cursor/install.sh` → `~/.cursor/skills/` | `pi/install.sh` → `~/.pi/…` + `~/.agents/` |
+| Workflows | read from `~/.agents/skills/` | same `~/.agents/skills/` |
+| Install | `cursor/install.sh` → `as-*` only in `~/.cursor/skills/` | `pi/install.sh` → `~/.pi/…` + `~/.agents/` |

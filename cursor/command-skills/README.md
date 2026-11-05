@@ -1,33 +1,35 @@
 # Cursor command skills (`as-*`)
 
-Thin, user-invoked wrappers around the workflow skills in `skills/`. They mirror
-main's `.claude/commands/` for Cursor Agent chat (`/as-spec`, `/as-plan`, …).
+Thin, user-invoked wrappers for Cursor Agent chat (`/as-spec`, `/as-plan`, …).
+Bodies mirror main's `.claude/commands/`.
+
+**Layout:** only these `as-*` folders live under `~/.cursor/skills/`. Workflow
+skills stay in `~/.agents/skills/` (see `pi/install.sh`). Each `as-*` skill
+reads the matching workflow from there.
 
 Each skill sets `disable-model-invocation: true` so it only runs when you type
-the slash command (or @-mention the skill) — not via silent intent routing.
+the slash command (or @-mention the skill).
 
 ## Install
-
-**Prerequisite:** sync workflow skills first:
-
-```bash
-mkdir -p ~/.cursor/skills
-rsync -a /path/to/agent-skills/skills/ ~/.cursor/skills/
-```
-
-Then symlink command skills (from repo root):
 
 ```bash
 ./cursor/install.sh
 ```
 
-Override the target with `CURSOR_SKILLS_DIR` if needed. For a project-local
-install, symlink each `cursor/command-skills/as-*` folder into `.cursor/skills/`.
+Symlinks `cursor/command-skills/as-*` → `~/.cursor/skills/` (or
+`$CURSOR_SKILLS_DIR`). Does not install workflow skills.
+
+Workflow skills (once per machine):
+
+```bash
+./pi/install.sh
+# or otherwise populate ~/.agents/skills/ from this repo's skills/
+```
 
 ## Mapping
 
-| Slash | Source (main) | Underlying skill(s) |
-|-------|---------------|---------------------|
+| Slash | Source (main) | Loads from `~/.agents/skills/` |
+|-------|---------------|--------------------------------|
 | `/as-spec` | `.claude/commands/spec.md` | `spec-driven-development` |
 | `/as-plan` | `.claude/commands/plan.md` | `planning-and-task-breakdown` |
 | `/as-constraints` | `.claude/commands/constraints.md` | `constraint-driven-development` |
@@ -51,6 +53,3 @@ cursor/
     as-plan/SKILL.md
     …
 ```
-
-Bodies are generated from current main `.claude/commands/`, with Cursor-specific
-paths (`.cursor/skills/…`) and Task-tool fan-out for `/as-ship` and `/as-webperf`.

@@ -13,7 +13,7 @@ Text after `/as-code-simplify` is **$ARGUMENTS** — optional scope (files, dire
 
 ## Workflow
 
-1. Read and follow `.cursor/skills/code-simplification/SKILL.md`.
+1. Read and follow `~/.agents/skills/code-simplification/SKILL.md`.
 2. Apply the kickoff steps below.
 
 Simplify recently changed code (or the specified scope) while preserving exact behavior:

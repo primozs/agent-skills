@@ -13,7 +13,7 @@ Text after `/as-test` is **$ARGUMENTS** — the bug, behavior, or area to cover 
 
 ## Workflow
 
-1. Read and follow `.cursor/skills/test-driven-development/SKILL.md`.
+1. Read and follow `~/.agents/skills/test-driven-development/SKILL.md`.
 2. Apply the kickoff steps below.
 
 For new features:
@@ -28,4 +28,4 @@ For bug fixes (Prove-It pattern):
 4. Confirm the test passes
 5. Run the full test suite for regressions
 
-For browser-related issues, also read and follow `.cursor/skills/browser-testing-with-devtools/SKILL.md` to verify with Chrome DevTools MCP.
+For browser-related issues, also read and follow `~/.agents/skills/browser-testing-with-devtools/SKILL.md` to verify with Chrome DevTools MCP.

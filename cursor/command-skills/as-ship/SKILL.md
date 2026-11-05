@@ -13,7 +13,7 @@ Text after `/as-ship` is **$ARGUMENTS** — optional release notes or scope hint
 
 ## Workflow
 
-1. Read and follow `.cursor/skills/shipping-and-launch/SKILL.md`.
+1. Read and follow `~/.agents/skills/shipping-and-launch/SKILL.md`.
 2. Run the fan-out orchestration below.
 
 `/as-ship` is a **fan-out orchestrator**. It runs three specialist personas in parallel against the current change, then merges their reports into a single go/no-go decision with a rollback plan. The personas operate independently — no shared state, no ordering — which is what makes parallel execution safe and useful here.

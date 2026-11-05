@@ -13,7 +13,7 @@ Text after `/as-spec` is **$ARGUMENTS** — the feature or scope to specify. Inc
 
 ## Workflow
 
-1. Read and follow `.cursor/skills/spec-driven-development/SKILL.md`.
+1. Read and follow `~/.agents/skills/spec-driven-development/SKILL.md`.
 2. Apply the kickoff steps below.
 
 Begin by understanding what the user wants to build. Ask clarifying questions about:
