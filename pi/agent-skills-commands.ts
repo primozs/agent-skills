@@ -69,6 +69,7 @@ export default function (pi: ExtensionAPI) {
     ["as-code-simplify", "code-simplify"],
     ["as-ship", "ship"],
     ["as-webperf", "webperf"],
+    ["as-a11y", "a11y"],
   ];
 
   for (const [cmdName, tomlFile] of commands) {

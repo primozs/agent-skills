@@ -37,7 +37,8 @@ Copy or merge `pi/AGENTS.md.example` into the project's `AGENTS.md`.
 | `/as-review` | `commands/review.toml` |
 | `/as-code-simplify` | `commands/code-simplify.toml` |
 | `/as-ship` | `commands/ship.toml` |
-| `/as-webperf` | `commands/webperf.toml`
+| `/as-webperf` | `commands/webperf.toml` |
+| `/as-a11y` | `commands/a11y.toml` |
 
 Arguments after the command are appended under `## User arguments`.
 

@@ -39,6 +39,7 @@ Workflow skills (once per machine):
 | `/as-code-simplify` | `.claude/commands/code-simplify.md` | `code-simplification` |
 | `/as-ship` | `.claude/commands/ship.md` | personas + `shipping-and-launch` |
 | `/as-webperf` | `.claude/commands/webperf.md` | `web-performance-auditor` persona |
+| `/as-a11y` | `.claude/commands/a11y.md` | `accessibility-engineering` + `accessibility-auditor` persona |
 
 Text after the slash is **$ARGUMENTS**.
 

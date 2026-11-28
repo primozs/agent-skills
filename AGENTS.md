@@ -34,9 +34,11 @@ The agent should automatically map user intent to skills:
 
 ### Lifecycle Mapping (Implicit Commands)
 
-OpenCode does not support slash commands like `/spec` or `/plan`.
+Prefer the `skill` tool + intent mapping below. Optional explicit slash commands
+live in `.opencode/commands/as-*.md` (`/as-spec`, `/as-plan`, …) — install
+globally with `./opencode/install.sh`.
 
-Instead, the agent must internally follow this lifecycle:
+When no slash command was used, the agent must internally follow this lifecycle:
 
 - DEFINE → `spec-driven-development`
 - PLAN → `planning-and-task-breakdown`

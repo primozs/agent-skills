@@ -38,7 +38,7 @@ Docs: [Rules](https://cursor.com/docs/rules) · [Skills](https://cursor.com/docs
 
 ```text
 ~/.agents/skills/          # Workflows (pi/install.sh) — shared with Pi
-~/.agents/agents/          # Personas for /as-ship, /as-webperf
+~/.agents/agents/          # Personas for /as-ship, /as-webperf, /as-a11y
 ~/.cursor/skills/          # as-spec, as-plan, … only (cursor/install.sh)
                            # plus any unrelated personal skills
 
@@ -102,7 +102,7 @@ globs: "**/*.{ts,tsx}"
 ### 3. Verify
 
 1. **Settings → Rules** — project `.mdc` files listed.
-2. `ls ~/.cursor/skills/as-*` — nine command skills linked.
+2. `ls ~/.cursor/skills/as-*` — ten command skills linked.
 3. `ls ~/.agents/skills/spec-driven-development` — workflows present.
 4. In Agent chat, run `/as-spec` or `/as-review` and confirm the skill body is followed.
 
@@ -151,6 +151,7 @@ Each `/as-*` skill reads the matching workflow from `~/.agents/skills/<name>/SKI
 | `/as-code-simplify` | `code-simplification` | `/code-simplify` |
 | `/as-ship` | personas + `shipping-and-launch` | `/ship` |
 | `/as-webperf` | `web-performance-auditor` persona | `/webperf` |
+| `/as-a11y` | `accessibility-engineering` + `accessibility-auditor` persona | `/a11y` |
 
 Text after the slash is **$ARGUMENTS** — e.g. `/as-spec add user auth` or `/as-build auto`.
 
@@ -179,7 +180,7 @@ Then either skip `/as-*`, or adapt the wrappers to read `.cursor/skills/<name>/S
 | Rsync full `skills/` into `~/.cursor/skills/` *and* use split `/as-*` | Pick one layout |
 | Many `alwaysApply: true` rules | One routing rule + focused globs rules |
 | Rely on `.cursorrules` only | Migrate to `.mdc` + skills |
-| Expect personas to auto-load | `/as-ship` / `/as-webperf` read `~/.agents/agents/` |
+| Expect personas to auto-load | `/as-ship` / `/as-webperf` / `/as-a11y` read `~/.agents/agents/` |
 
 ---
 
@@ -194,7 +195,7 @@ Then either skip `/as-*`, or adapt the wrappers to read `.cursor/skills/<name>/S
 
 ## Personas (`agents/`)
 
-Persona markdown under `agent-skills/agents/` (also linked at `~/.agents/agents/`) is **not** auto-loaded by Cursor. `/as-ship` and `/as-webperf` read those files explicitly. You can also paste a persona into chat or distill a short `.mdc` checklist.
+Persona markdown under `agent-skills/agents/` (also linked at `~/.agents/agents/`) is **not** auto-loaded by Cursor. `/as-ship`, `/as-webperf`, and `/as-a11y` read those files explicitly. You can also paste a persona into chat or distill a short `.mdc` checklist.
 
 ---
 

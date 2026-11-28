@@ -7,7 +7,7 @@ This guide explains how to use Agent Skills with OpenCode. The reusable assets a
 OpenCode discovers skills from several locations. Agent Skills provides two optional usage styles:
 
 - **Agent-driven workflow:** skills are selected automatically via the built-in `skill` tool and a project-local `AGENTS.md` that you write for your own repository.
-- **Command-driven workflow:** manually invoke lifecycle commands with `.opencode/commands/` (optional).
+- **Command-driven workflow:** manually invoke `/as-*` lifecycle commands from `.opencode/commands/` (optional).
 
 ## Installation
 
@@ -16,7 +16,8 @@ There are two ways to get the skills into your project:
 1. Install with the `skills` CLI (fastest).
 2. Clone this repository and copy the skill directories manually.
 
-After either step, create your own project-local `AGENTS.md` and, if you want them, copy the `.opencode/commands/*.md` files.
+After either step, create your own project-local `AGENTS.md`. For global `/as-*`
+commands, run `./opencode/install.sh` (or copy `.opencode/commands/as-*.md`).
 
 ### Option 1: Install with `npx skills`
 
@@ -172,16 +173,36 @@ OpenCode does not require slash commands, but if you prefer them see the next se
 - REVIEW → `code-review-and-quality`
 - SHIP → `shipping-and-launch`
 
-### Copy the optional slash commands
+### Optional `/as-*` slash commands
 
-If you prefer explicit commands, copy the example command files from this repository into your project and adjust them to invoke the skills you installed:
+This branch ships OpenCode command files under `.opencode/commands/as-*.md`
+(mirrored from `.claude/commands/`, same `as-*` naming as Cursor/Pi).
+
+**Global install** (any project):
 
 ```bash
-mkdir -p .opencode/commands
-cp /path/to/agent-skills/.opencode/commands/*.md .opencode/commands/
+./opencode/install.sh
+# → ~/.config/opencode/commands/as-*.md
 ```
 
-> **Note:** The repository currently does not include `.opencode/commands/*.md` on `main`. You can create your own command files or watch PR #200, which proposes adding them. Once they exist, the pattern above applies.
+**This repo:** `.opencode/commands/` is discovered automatically when you run
+OpenCode here — no copy needed.
+
+| Command | Skill(s) |
+|---------|----------|
+| `/as-spec` | `spec-driven-development` |
+| `/as-plan` | `planning-and-task-breakdown` |
+| `/as-constraints` | `constraint-driven-development` |
+| `/as-build` | `incremental-implementation` + `test-driven-development` |
+| `/as-test` | `test-driven-development` |
+| `/as-review` | `code-review-and-quality` |
+| `/as-code-simplify` | `code-simplification` |
+| `/as-ship` | `shipping-and-launch` + personas |
+| `/as-webperf` | `web-performance-auditor` persona |
+| `/as-a11y` | `accessibility-engineering` + `accessibility-auditor` |
+
+Arguments replace `$ARGUMENTS` in the template. See [opencode/README.md](../opencode/README.md)
+and [OpenCode commands docs](https://opencode.ai/docs/commands/).
 
 A typical command file looks like:
 
@@ -190,10 +211,14 @@ A typical command file looks like:
 description: Break work into small verifiable tasks
 ---
 
-Invoke the planning-and-task-breakdown skill. Read the spec and create tasks with acceptance criteria.
+## User arguments
+
+$ARGUMENTS
+
+Invoke the agent-skills:planning-and-task-breakdown skill.
 ```
 
-Save it as `.opencode/commands/plan.md` to enable `/plan` in OpenCode.
+Save it as `.opencode/commands/as-plan.md` to enable `/as-plan` in OpenCode.
 
 ## Usage Examples
 
@@ -254,6 +279,6 @@ These rules are enforced by your project's `AGENTS.md`, not by the copy of the s
 1. Install the skills you need, either with `npx skills add addyosmani/agent-skills` or by copying them from a clone of this repository into `.opencode/skills/` (project), `~/.config/opencode/skills/` (global), or a cross-compatible path such as `.claude/skills/` / `.agents/skills/`.
 2. Create your own project-local `AGENTS.md` with the rules and intent mapping above.
 3. OpenCode discovers the skills and your `AGENTS.md` guides the agent to invoke them.
-4. Optionally add `.opencode/commands/*.md` for explicit slash commands.
+4. Optionally run `./opencode/install.sh` (or use `.opencode/commands/as-*.md`) for explicit `/as-*` slash commands.
 
 This keeps the reusable assets (skills) separate from the repository-specific configuration (the `addyosmani/agent-skills` root `AGENTS.md`).

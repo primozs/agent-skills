@@ -16,6 +16,7 @@ skills=(
   as-code-simplify
   as-ship
   as-webperf
+  as-a11y
 )
 
 mkdir -p "$TARGET"

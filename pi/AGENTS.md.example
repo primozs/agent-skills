@@ -14,6 +14,7 @@ checkout). Prefer explicit `/as-*` commands when you want a lifecycle hop.
 - `/as-code-simplify` — simplify without behavior change
 - `/as-ship` — parallel persona fan-out + go/no-go
 - `/as-webperf` — web performance audit
+- `/as-a11y` — accessibility / WCAG audit
 
 ## Intent → skill mapping
 
@@ -34,5 +35,6 @@ performance, testing, observability).
 ## Personas (optional specialists)
 
 `~/.agents/agents/` holds persona prompts (`code-reviewer`, `security-auditor`,
-`test-engineer`, `web-performance-auditor`). `/as-ship` and `/as-webperf` use
-these; you can also paste a persona into chat for a one-off pass.
+`test-engineer`, `web-performance-auditor`, `accessibility-auditor`). `/as-ship`,
+`/as-webperf`, and `/as-a11y` use these; you can also paste a persona into chat
+for a one-off pass.
